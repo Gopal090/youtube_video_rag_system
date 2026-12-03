@@ -35,6 +35,44 @@ function setButtonLoading(btn, loading, label) {
   btn.innerHTML = loading ? `<span class="spinner"></span>${label}` : label;
 }
 
+function escapeHtml(s) {
+  return s.replace(/[&<>"']/g, (c) =>
+    ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
+}
+
+// Minimal, safe markdown: text is HTML-escaped first, then a small set of
+// formatting (bold, italic, inline code, bullet/numbered lists, paragraphs) is applied.
+function renderMarkdown(md) {
+  const inline = (s) =>
+    escapeHtml(s)
+      .replace(/`([^`]+)`/g, "<code>$1</code>")
+      .replace(/\*\*([^*]+)\*\*/g, "<strong>$1</strong>")
+      .replace(/(^|[^*])\*([^*\s][^*]*)\*/g, "$1<em>$2</em>");
+
+  const out = [];
+  let list = null;
+  const closeList = () => { if (list) { out.push(`</${list}>`); list = null; } };
+
+  for (const raw of md.split(/\r?\n/)) {
+    const line = raw.trim();
+    const bullet = line.match(/^[-*•]\s+(.*)$/);
+    const numbered = line.match(/^\d+[.)]\s+(.*)$/);
+    const heading = line.match(/^#{1,6}\s+(.*)$/);
+    if (bullet || numbered) {
+      const tag = bullet ? "ul" : "ol";
+      if (list !== tag) { closeList(); out.push(`<${tag}>`); list = tag; }
+      out.push(`<li>${inline((bullet || numbered)[1])}</li>`);
+    } else if (!line) {
+      closeList();
+    } else {
+      closeList();
+      out.push(heading ? `<p><strong>${inline(heading[1])}</strong></p>` : `<p>${inline(line)}</p>`);
+    }
+  }
+  closeList();
+  return out.join("");
+}
+
 // ---------- player ----------
 
 function loadPlayer(videoId) {
@@ -159,7 +197,8 @@ async function ask(question) {
   const reply = addTyping();
   try {
     const data = await api("/api/chat", { video_id: state.videoId, question });
-    reply.textContent = data.answer;
+    reply.classList.add("md");
+    reply.innerHTML = renderMarkdown(data.answer);
     renderSources(reply, data.sources);
   } catch (err) {
     reply.classList.add("error");
