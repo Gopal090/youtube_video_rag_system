@@ -1,0 +1,22 @@
+# Secrets
+.env
+
+# The original prototype notebook contains a hardcoded API key.
+# The cleaned copy lives in notebooks/.
+/rag_using_langchain.ipynb
+
+# Python
+__pycache__/
+*.py[cod]
+venv/
+.venv/
+
+# Saved FAISS indexes
+data/
+
+# Editors / OS
+.vscode/
+.idea/
+.ipynb_checkpoints/
+.DS_Store
+Thumbs.db

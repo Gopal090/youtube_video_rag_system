@@ -1,0 +1,67 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>YouTube Video RAG</title>
+  <link rel="stylesheet" href="/styles.css" />
+</head>
+<body>
+  <header class="topbar">
+    <div class="brand">
+      <span class="logo" aria-hidden="true">
+        <svg viewBox="0 0 24 24" width="22" height="22"><path fill="currentColor" d="M8 5.5v13l10.5-6.5z"/></svg>
+      </span>
+      <span>Video<strong>RAG</strong></span>
+    </div>
+    <span id="status-pill" class="pill" hidden></span>
+  </header>
+
+  <main>
+    <section class="intro" id="intro">
+      <h1>Ask questions about any YouTube video</h1>
+      <p>Paste a link. The transcript is indexed, and answers come only from what is said in the video, with timestamps.</p>
+    </section>
+
+    <form id="video-form" class="url-form" autocomplete="off">
+      <label for="video-url" class="sr-only">YouTube URL</label>
+      <input id="video-url" type="text" placeholder="https://www.youtube.com/watch?v=..." required />
+      <button id="load-btn" type="submit" class="btn primary">Load video</button>
+    </form>
+    <p id="form-error" class="error" role="alert" hidden></p>
+
+    <section id="workspace" class="workspace" hidden>
+      <div class="video-col">
+        <div class="player-wrap"><div id="player"></div></div>
+        <div class="video-meta">
+          <h2 id="video-title">Untitled video</h2>
+          <p id="video-stats" class="muted"></p>
+        </div>
+      </div>
+
+      <div class="chat-col">
+        <div id="messages" class="messages" aria-live="polite">
+          <div class="empty" id="empty-state">
+            <p>Video ready. Try asking:</p>
+            <div class="suggestions">
+              <button type="button" class="chip">Summarize the video</button>
+              <button type="button" class="chip">What are the key points discussed?</button>
+              <button type="button" class="chip">Who is speaking and what is their background?</button>
+            </div>
+          </div>
+        </div>
+        <form id="chat-form" class="chat-form" autocomplete="off">
+          <label for="question" class="sr-only">Your question</label>
+          <textarea id="question" rows="1" placeholder="Ask something about this video…" required></textarea>
+          <button id="ask-btn" type="submit" class="btn primary">Ask</button>
+        </form>
+      </div>
+    </section>
+  </main>
+
+  <footer class="footer muted">Built with LangChain, FAISS, OpenAI and FastAPI</footer>
+
+  <script src="https://www.youtube.com/iframe_api"></script>
+  <script src="/app.js"></script>
+</body>
+</html>
