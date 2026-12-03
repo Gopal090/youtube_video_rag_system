@@ -24,9 +24,10 @@ def _float(name: str, default: float) -> float:
 
 
 class Settings:
-    openai_api_key: str = os.getenv("OPENAI_API_KEY", "").strip()
-    embedding_model: str = os.getenv("EMBEDDING_MODEL", "text-embedding-3-small")
-    chat_model: str = os.getenv("CHAT_MODEL", "gpt-4o-mini")
+    groq_api_key: str = os.getenv("GROQ_API_KEY", "").strip()
+    # Groq has no embeddings API, so embeddings run locally with FastEmbed (no key needed).
+    embedding_model: str = os.getenv("EMBEDDING_MODEL", "BAAI/bge-small-en-v1.5")
+    chat_model: str = os.getenv("CHAT_MODEL", "openai/gpt-oss-120b")
     temperature: float = _float("TEMPERATURE", 0.2)
     chunk_size: int = _int("CHUNK_SIZE", 1000)
     chunk_overlap: int = _int("CHUNK_OVERLAP", 200)

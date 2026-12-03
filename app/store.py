@@ -60,7 +60,8 @@ class VideoStore:
         path = settings.index_dir / video_id
         path.mkdir(parents=True, exist_ok=True)
         self._indexes[video_id].save_local(str(path))
-        (path / "info.json").write_text(json.dumps(asdict(self._info[video_id])), encoding="utf-8")
+        meta = {**asdict(self._info[video_id]), "embedding_model": settings.embedding_model}
+        (path / "info.json").write_text(json.dumps(meta), encoding="utf-8")
 
     def _load(self, video_id: str) -> bool:
         path = settings.index_dir / video_id
@@ -68,11 +69,15 @@ class VideoStore:
         if not info_file.exists():
             return False
         try:
+            meta = json.loads(info_file.read_text(encoding="utf-8"))
+            # An index built with a different embedding model can't be reused.
+            if meta.pop("embedding_model", None) != settings.embedding_model:
+                return False
+            info = VideoInfo(**meta)
             # The pickle files are ones this app wrote itself, so loading them is safe.
             index = FAISS.load_local(
                 str(path), get_embeddings(), allow_dangerous_deserialization=True
             )
-            info = VideoInfo(**json.loads(info_file.read_text(encoding="utf-8")))
         except Exception:
             return False
         self._indexes[video_id] = index

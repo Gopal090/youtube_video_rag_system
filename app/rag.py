@@ -1,16 +1,20 @@
 """The RAG pipeline, ported from notebooks/rag_using_langchain.ipynb.
 
-Indexing:   transcript -> chunks (with timestamps) -> OpenAI embeddings -> FAISS
+Indexing:   transcript -> chunks (with timestamps) -> local FastEmbed embeddings -> FAISS
 Retrieval:  similarity search, top-k chunks
-Generation: prompt (answer only from the transcript) -> gpt-4o-mini -> string
+Generation: prompt (answer only from the transcript) -> Groq LLM -> string
 """
 
+from functools import lru_cache
+
+from langchain_community.embeddings import FastEmbedEmbeddings
 from langchain_community.vectorstores import FAISS
 from langchain_core.documents import Document
 from langchain_core.output_parsers import StrOutputParser
 from langchain_core.prompts import PromptTemplate
 from langchain_core.runnables import RunnableLambda, RunnableParallel, RunnablePassthrough
-from langchain_openai import ChatOpenAI, OpenAIEmbeddings
+from langchain_groq import ChatGroq
+from pydantic import SecretStr
 
 from .config import settings
 from .youtube import Snippet
@@ -29,15 +33,17 @@ Question: {question}
 )
 
 
-def get_embeddings() -> OpenAIEmbeddings:
-    return OpenAIEmbeddings(model=settings.embedding_model, api_key=settings.openai_api_key)
+@lru_cache(maxsize=1)
+def get_embeddings() -> FastEmbedEmbeddings:
+    # The model is downloaded once (~70 MB) on first use, then cached.
+    return FastEmbedEmbeddings(model_name=settings.embedding_model)
 
 
-def get_llm() -> ChatOpenAI:
-    return ChatOpenAI(
+def get_llm() -> ChatGroq:
+    return ChatGroq(
         model=settings.chat_model,
         temperature=settings.temperature,
-        api_key=settings.openai_api_key,
+        api_key=SecretStr(settings.groq_api_key),
     )
 
 

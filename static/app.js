@@ -196,7 +196,7 @@ api("/api/health")
   .then((h) => {
     if (!h.api_key_configured) {
       const pill = $("status-pill");
-      pill.textContent = "OPENAI_API_KEY not set";
+      pill.textContent = "GROQ_API_KEY not set";
       pill.hidden = false;
     }
   })
