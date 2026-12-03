@@ -122,3 +122,7 @@ All settings are optional except the API key. See `.env.example`.
 - YouTube sometimes blocks transcript requests from cloud server IPs; running locally usually works.
 - Answers are based only on the spoken transcript, not on visuals.
 - Groq retires models from time to time. If you see a "model not found" error, set `CHAT_MODEL` in `.env` to a current model.
+
+## Author
+
+**Gopal Kaushik**: [GitHub](https://github.com/Gopal090) | [LinkedIn](https://www.linkedin.com/in/gopal-kaushik-36b89a26b/) | [Portfolio](https://gopal090.github.io)
